@@ -1,0 +1,13 @@
+.icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+  color: inherit;        /* glyphs paint with currentColor */
+  line-height: 0;
+}
+
+/* Directional glyphs (chevron, logout, map) mirror in RTL so arrows point the
+   right way (03-implementation-plan.md §3.2). */
+:global([dir="rtl"]) .directional {
+  transform: scaleX(-1);
+}

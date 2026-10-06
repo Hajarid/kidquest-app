@@ -1,0 +1,262 @@
+/* =============================================================================
+   tokens.css — the single source of truth for design values.
+   Implements 01-vision-and-design-system.md §1.3 (+ proposed extensions, see
+   docs/_audit/phase1-current-styles.md §7, flagged "PROPOSED" below).
+
+   PUBLIC API: any new design value MUST be added here before being used in a
+   component. Themes are token OVERRIDES, never separate stylesheets.
+
+   2026 REBRAND: the app moved from four differently-hued worlds (Realm=gold,
+   Sky=rose, Reef=teal, Meadow=green) to ONE consistent KidQuest brand palette
+   (green primary + blue/yellow/orange/purple semantic accents) used
+   everywhere. Each `[data-theme]` block below now only sets what's genuinely
+   world-specific (display font) — colors are intentionally NOT redeclared per
+   theme, so every themed surface inherits the one unified palette from :root
+   / :root[data-mode="light"] via normal CSS custom-property inheritance.
+
+   Mode resolution: a global `data-mode="light|dark"` attribute on <html>
+   (managed by ThemeModeContext + the FOUC script in index.html) controls
+   surface vs body colors, uniformly across every world.
+   ============================================================================= */
+
+:root {
+  /* ---- Spacing — 4px grid (§1.3) ---- */
+  --space-1: 4px;   --space-2: 8px;   --space-3: 12px;
+  --space-4: 16px;  --space-5: 24px;  --space-6: 32px;
+  --space-7: 48px;  --space-8: 64px;
+
+  /* ---- Radius (§1.3) ---- */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* ---- Shadows (§1.3). --shadow-glow uses the active theme's accent glow. ---- */
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.08);
+  --shadow-2: 0 4px 12px rgba(0,0,0,0.12);
+  --shadow-3: 0 12px 32px rgba(0,0,0,0.18);
+  --shadow-glow: 0 0 24px var(--color-accent-glow);
+
+  /* ---- Motion (§1.3) ---- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 120ms;
+  --duration-base: 220ms;
+  --duration-slow: 480ms;
+
+  /* ---- Z-index scale (§1.3) ---- */
+  --z-base: 0;  --z-raised: 10;  --z-overlay: 100;  --z-toast: 1000;
+
+  /* ---- Typography families (§1.4). Self-hosted woff2 arrives in the
+         fonts sub-step; families are named here so components bind to tokens. ---- */
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-arabic: 'IBM Plex Sans Arabic', 'Inter', sans-serif;
+  --font-display: var(--font-body);   /* overridden per theme below */
+  --lh-body: 1.5;
+  --lh-display: 1.15;
+
+  /* ---- Type-size scale (ratified §1.3; pair with §1.4 line-heights).
+         LANTERN: --text-pixel removed (8px pixel labels are gone); kid text
+         floors at 14px, parent at 12px. ---- */
+  --text-2xs: 0.625rem;    /* 10px — parent uppercase micro-labels ONLY */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 1rem;       /* 16px */
+  --text-lg: 1.25rem;      /* 20px */
+  --text-xl: 1.5rem;       /* 24px */
+  --text-2xl: 2rem;        /* 32px */
+  --text-3xl: 2.5rem;      /* 40px — hero coin totals */
+  --text-4xl: 3.25rem;     /* 52px — landing headline */
+
+  /* ---- LANTERN additions ---- */
+  --radius-xl: 28px;                                 /* hero cards, bottom sheets */
+  --ease-pop: cubic-bezier(0.2, 1.8, 0.4, 1);        /* celebration scale pops */
+
+  /* ---- KidQuest brand palette (2026) — the ONE palette across every world +
+         both modes. Named after the swatches in the brand sheet. ---- */
+  --kq-green: #58C96F;
+  --kq-green-dark: #3FAF56;
+  --kq-green-light: #DDF7E3;
+  --kq-blue: #35AEEF;
+  --kq-yellow: #FFD23F;
+  --kq-orange: #FF9F2F;
+  --kq-purple: #6E20E2;
+  --kq-purple-light: #B978F4;
+
+  /* Categorical chart ramp — max 5 series, ever (parent dashboard). Draws
+     straight from the 5 vivid brand accents so charts read as "us". */
+  --chart-1: var(--kq-green);  --chart-2: var(--kq-blue);   --chart-3: var(--kq-yellow);
+  --chart-4: var(--kq-orange); --chart-5: var(--kq-purple-light);
+
+  /* Currency — theme-independent: a coin is Reward Yellow, a star is
+     Achievement Purple, everywhere. 3-tone ramp so <Coin>/<Star> read as
+     dimensional objects, not flat glyphs. */
+  --coin-face: #FFD23F;  --coin-shade: #E08A1F;  --coin-hi: #FFF0B0;
+  --star-face: #B978F4;  --star-shade: #6E20E2;  --star-hi: #E9D9FC;
+
+  /* ---- Brand group (ratified §1.3): theme-independent front-door identity
+         (Logo mark, cosmic aurora). Not part of the §1.3 theme table.
+         Repurposed onto the KidQuest palette — --brand-rose keeps its name
+         for backward compat but now carries Quest Blue, since the new
+         palette has no pink/rose swatch. ---- */
+  --brand-night: #10121C;
+  --brand-deep: #161A2C;
+  --brand-violet: var(--kq-purple);
+  --brand-glow: var(--kq-purple-light);
+  --brand-emerald: var(--kq-green);
+  --brand-rose: var(--kq-blue);
+  --brand-gold: var(--kq-yellow);
+  --brand-gold-hi: #FFEDA3;
+
+  /* ---- Currency tokens (§1.3). Theme-independent on purpose: a coin is
+         Reward Yellow, a star is Achievement Purple, everywhere. ---- */
+  --coin-color: var(--kq-yellow);
+  --star-color: var(--kq-purple-light);
+  --coin-icon: url('/icons/coin.svg');
+  --star-icon: url('/icons/star.svg');
+
+  /* ---- Quest Card category tokens. Theme-independent on purpose (like
+         currency, above): an Essential is Quest Blue, a Power-Up is Reward
+         Yellow, a Kindness Quest is Achievement Purple, in every world. ---- */
+  --quest-essential: var(--kq-blue);
+  --quest-powerup: var(--kq-yellow);
+  --quest-kindness: var(--kq-purple-light);
+
+  /* ---- Primary button treatment — exact spec from the Figma prototype's
+         "Button / primary" component (Main Screen file): 14px radius, a
+         vertical 3-stop purple gradient, and a soft inset shadow — not a
+         chunky offset bevel. Every primary action button uses this,
+         everywhere, both modes. Green is reserved for success/checkmark/
+         "done" states, not buttons. ---- */
+  --btn-radius: 14px;
+  --btn-gradient: linear-gradient(180deg, #6E20E2 0%, #7A28E6 46.16%, #973AF0 100%);
+  --btn-gradient-text: #FFFFFF;
+  --btn-gradient-inset: inset 0 -2px 1px rgba(0, 0, 0, 0.25);
+  --btn-gradient-shadow: rgba(110, 32, 226, 0.45);
+
+  /* ---- KidQuest wordmark — Figma "Main Screen / Welcome" spec: Quest Blue
+         -> Achievement Purple text gradient. Fixed, not mode- or theme-
+         dependent — this is the logotype, not a themed surface. ---- */
+  --kidquest-wordmark-gradient: linear-gradient(90deg, var(--kq-blue) 0%, var(--kq-purple-light) 100%);
+
+  /* =========================================================================
+     UNIFIED PALETTE — DARK (native default). Nighttime KidQuest world: several
+     levels of dark navy (page < chrome < card/deck < selected) instead of one
+     near-black everywhere, bright green primary, thick colorful card borders,
+     candy buttons with a darker bottom bevel (see .btn-candy / QuestDeck
+     .doneBtn). Any surface with no themed ancestor (loaders, the front door
+     before a profile is chosen) gets this by default.
+     ========================================================================= */
+  --color-bg-page: #10131F;
+  --color-bg-chrome: #191D2B;                    /* header / bottom nav */
+  --color-bg-card: #222738;                      /* elevated surfaces / card deck */
+  --color-bg-card-elev: #293047;                 /* selected / secondary surfaces */
+  --color-text-primary: #F7F4EA;
+  --color-text-body: #AAAFC0;
+  --color-text-muted: #777D91;
+  --color-accent: var(--kq-green);
+  --color-accent-soft: #1E3A26;
+  --color-accent-glow: rgba(88, 201, 111, 0.45);
+  --color-success: var(--kq-green);
+  --color-warning: var(--kq-yellow);
+  --color-danger: #F87171;
+  --color-locked: rgba(230, 232, 242, 0.55);   /* ≥4.5:1 on --color-bg-card (§1.7) */
+
+  /* ---- LANTERN per-surface tokens (safe defaults; light mode overrides
+     below). THE RULE: --color-accent is for fills/icons; accent-colored TEXT
+     must use --color-accent-text (AA-safe). Defaults inherit accent because
+     KidQuest Green already passes AA on the dark stage. ---- */
+  --color-accent-text: var(--color-accent);
+  --color-accent-hi: #86E39B;                    /* lighter green: gradient tops */
+  --color-accent-deep: var(--kq-green-dark);     /* candy-button bottom bevel */
+  --surface-line: rgba(255, 255, 255, 0.08);     /* 1px hairline borders */
+  --world-glow: var(--color-accent-glow);        /* ambient radial behind hero art */
+  --streak-ember: var(--kq-orange);              /* streak-lantern flame */
+
+  /* ---- Quest Deck hero card (dark mode only): a soft ambient glow so the
+     front card reads as "sitting above the stack, lit by its surroundings"
+     instead of a flat cutout. Light mode keeps the card shadow-free (below). */
+  --shadow-hero: 0 16px 46px rgba(0, 0, 0, 0.55), 0 0 46px rgba(130, 150, 255, 0.16);
+
+  /* ---- "Geschafft!" button gradient — a calmer, less neon purple than the
+     app's general --btn-gradient, used only by this one hero CTA in dark
+     mode (light mode keeps the original gradient, set below). */
+  --quest-done-gradient: linear-gradient(180deg, #7C3AED 0%, #8B3AEA 50%, #9333EA 100%);
+}
+
+/* =============================================================================
+   THEMES — one world per kid, all sharing the unified palette above. Each
+   block sets ONLY what's genuinely world-specific (the display font); colors
+   are deliberately not redeclared, so they inherit from :root /
+   :root[data-mode="light"] below. (.theme-minecraft/.theme-palace/
+   .theme-parent = legacy DB-value aliases, kept so no data migration is
+   needed.)
+   ============================================================================= */
+[data-theme="realm"],
+.theme-minecraft,
+[data-theme="reef"],
+[data-theme="meadow"] {
+  --font-display: 'Fredoka', var(--font-body);
+}
+
+[data-theme="sky"],
+.theme-palace {
+  --font-display: 'Fredoka', var(--font-body);
+}
+
+[data-theme="command"],
+.theme-parent {
+  --font-display: var(--font-body);
+}
+
+/* =============================================================================
+   UNIFIED PALETTE — LIGHT. Soft, warm kid-app vibe: cream stage, white
+   rounded cards, an AA-safe deep-green accent (raw KidQuest Green is too
+   light to read as text on white, same pattern the app already used for
+   Realm's gold and Sky's rose before the rebrand).
+   Applies to EVERY themed surface in light mode (and the un-themed root) —
+   see the note above about intentionally not overriding per theme.
+   ========================================================================== */
+:root[data-mode="light"] {
+  --color-bg-page: #FDF6E3;
+  --color-bg-chrome: #FFFFFF;
+  --color-bg-card: #FFFFFF;
+  --color-bg-card-elev: #FFF6DE;
+  --color-text-primary: #3A2E12;
+  --color-text-body: #4A3D1E;
+  --color-text-muted: #8A7A50;
+  --color-accent: var(--kq-green);   /* the actual brand green — buttons carry
+                                         their own text color now, so accent no
+                                         longer needs to be darkened for AA */
+  --color-accent-soft: var(--kq-green-light);
+  --color-accent-glow: rgba(63, 175, 86, 0.35);
+  --color-accent-text: #1E8449;      /* AA-safe deep green, for literal TEXT only */
+  --color-accent-hi: #86E39B;
+  --color-accent-deep: #145C33;
+  --surface-line: #F0E6C4;
+  --world-glow: rgba(63, 175, 86, 0.14);
+  --color-success: var(--kq-green);
+  --color-warning: #B45309;
+  --color-danger: #B91C1C;
+  --color-locked: rgba(58, 46, 18, 0.55);
+  --shadow-1: 0 1px 2px rgba(58, 46, 18, 0.05);
+  --shadow-2: 0 4px 12px rgba(58, 46, 18, 0.07);
+  --shadow-3: 0 12px 32px rgba(58, 46, 18, 0.12);
+  --shadow-hero: none;                          /* the illustrated Quest Card needs no extra glow in daylight */
+  --quest-done-gradient: linear-gradient(180deg, #6E20E2 0%, #7A28E6 46.16%, #973AF0 100%); /* same as the app's general --btn-gradient — unchanged in light mode */
+}
+
+/* =============================================================================
+   Reduced motion (§1.7 / §3.3): collapse token-driven durations to ~0 so every
+   component that animates via --duration-* automatically respects the OS
+   preference. Components must still provide a non-motion fallback for transforms.
+   prefers-color-scheme is NOT auto-applied — see ThemeModeContext, which reads
+   it as the default but lets the user override via the global mode toggle.
+   ============================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0.01ms;
+    --duration-base: 0.01ms;
+    --duration-slow: 0.01ms;
+  }
+}

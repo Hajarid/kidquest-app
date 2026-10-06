@@ -1,0 +1,42 @@
+.wrap {
+  width: 100%;
+}
+
+.caption {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  line-height: var(--lh-body);
+}
+
+.track {
+  position: relative;
+  width: 100%;
+  height: 10px;
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.sm .track { height: 8px; }
+.lg .track { height: 14px; }
+
+.fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;            /* grows from the start edge in both LTR and RTL */
+  min-width: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  transition: width var(--duration-slow) var(--ease-out);
+}
+
+/* zero-value: hide the 2px nub so empty reads as truly empty */
+.fill[data-empty="true"] { min-width: 0; }
+
+.success .fill { background: var(--color-success); }
+.warning .fill { background: var(--color-warning); }

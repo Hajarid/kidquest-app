@@ -1,0 +1,135 @@
+.root {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--color-accent-soft);
+  background: var(--color-bg-card);
+  color: var(--color-text-body);
+  text-align: start;
+  transition: transform var(--duration-fast) var(--ease-out), border-color var(--duration-base) var(--ease-out);
+}
+.root:not(:disabled) { cursor: pointer; }
+.root:not(:disabled):hover { transform: translateY(-2px); box-shadow: var(--shadow-glow); }
+.root:not(:disabled):active { transform: translateY(0) scale(0.97); }
+
+.submitted { border-color: var(--color-warning); }
+.approved  { border-color: var(--color-success); }
+.locked    { opacity: 0.4; }
+
+/* Quest category accent (spec §4) — a slim colored edge, theme-independent
+   so Essential/Power-Up/Kindness read the same in every world. */
+.root[data-category] { border-inline-start-width: 4px; }
+.root[data-category="essential"] { border-inline-start-color: var(--quest-essential); }
+.root[data-category="powerup"]   { border-inline-start-color: var(--quest-powerup); }
+.root[data-category="kindness"]  { border-inline-start-color: var(--quest-kindness); }
+/* Tier gradient borders and state borders still win once a card is no longer
+   plain-pending, so the accent only shows on actionable cards. */
+.root[data-category].glow, .root[data-category].beacon,
+.root[data-category].submitted, .root[data-category].approved { border-inline-start-width: 2px; }
+
+/* ---- Tiers (LANTERN): gradient border via padding-box/border-box trick ---- */
+.glow, .beacon {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--color-bg-card), var(--color-bg-card)) padding-box,
+    linear-gradient(135deg, var(--color-accent), var(--color-accent-hi)) border-box;
+}
+.beacon::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 16px var(--color-accent-glow);
+  opacity: 0.35;
+  animation: beaconPulse 8s ease-in-out infinite;
+}
+@keyframes beaconPulse { 0%, 100% { opacity: 0.18; } 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .beacon::after { animation: none; } }
+
+/* Little gem dot on Glow/Beacon quests (accent-hi, rotated square) */
+.gem {
+  position: absolute;
+  top: -4px;
+  inset-inline-end: 20px;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--color-accent-hi);
+  transform: rotate(45deg);
+  box-shadow: 0 0 8px var(--color-accent-glow);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 19px;                 /* squircle-ish sticker tile (§5) */
+  background: var(--color-accent-soft);
+  font-size: 1.75rem;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.artThumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.body { flex: 1; min-width: 0; }
+.title {
+  display: block;
+  font-weight: 700;
+  font-size: var(--text-sm);
+  line-height: var(--lh-body);
+  color: var(--color-text-body);
+}
+.approved .title { text-decoration: line-through; opacity: 0.85; }
+
+.sub {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.sub.earn { color: var(--color-accent-text); font-weight: 600; }
+.sub.wait { color: var(--color-warning); }
+
+.right { flex-shrink: 0; display: flex; align-items: center; gap: 6px; }
+
+/* "do" button — Figma "Button / primary" shape: 14px radius, vertical
+   purple gradient, soft inset shadow (not a chunky offset bevel). */
+.do {
+  background: var(--btn-gradient);
+  color: var(--btn-gradient-text);
+  border-radius: var(--btn-radius);
+  padding: var(--space-2) var(--space-4);
+  font-weight: 700;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  box-shadow: var(--btn-gradient-inset);
+  transition: filter var(--duration-fast) var(--ease-out);
+}
+.root:not(:disabled):active .do { filter: brightness(0.95); }
+@media (prefers-reduced-motion: reduce) {
+  .do { transition: none; }
+  .root:not(:disabled):active .do { transform: none; }
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-success);
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+.waitIcon { color: var(--color-warning); }
+.lockIcon { color: var(--color-text-muted); }

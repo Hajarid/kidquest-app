@@ -1,0 +1,525 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================
+   GLOBAL STYLES
+   Design tokens live in tokens.css (single source of truth, imported first
+   at the root). This file consumes them — it no longer defines its own.
+   ============================================ */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html { color-scheme: dark; }
+html[data-mode="light"] { color-scheme: light; }
+
+html, body {
+  height: 100%;
+  overflow-x: hidden;
+  /* Token-driven so the body always matches the active theme/mode. Page
+     transitions briefly show the body bg between unmount and the new page's
+     fade-in — using the theme color keeps that gap visually consistent and
+     avoids the white/dark flash for photosensitive users. */
+  background-color: var(--color-bg-page, var(--brand-night));
+  color: var(--color-text-body);
+}
+
+body {
+  font-family: var(--font-body);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#root {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--color-bg-page, var(--brand-night));
+}
+
+img { -webkit-user-drag: none; user-select: none; }
+
+/* Arabic typography — applied whenever the document is RTL */
+[dir="rtl"],
+[dir="rtl"] .font-palace,
+[dir="rtl"] .font-display,
+[dir="rtl"] .font-parent,
+[dir="rtl"] .font-quick {
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+}
+/* Keep the pixel face LTR-only; Arabic falls back to Plex Arabic */
+[dir="rtl"] .font-minecraft {
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  letter-spacing: 0;
+}
+
+/* ============================================
+   ACCESSIBILITY
+   ============================================ */
+
+/* Visible focus for keyboard users only */
+:focus-visible {
+  outline: 3px solid var(--brand-glow);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Honour reduced-motion across the whole app */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Touch-friendly tap targets */
+@media (pointer: coarse) {
+  button, a, [role="button"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* ============================================
+   SCROLLBARS
+   ============================================ */
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(109, 91, 214, 0.35);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(109, 91, 214, 0.6); background-clip: padding-box; }
+
+/* ============================================
+   BRAND / FRONT-DOOR HELPERS
+   ============================================ */
+
+.brand-aurora {
+  background:
+    radial-gradient(60% 50% at 18% 12%, rgba(88, 201, 111, 0.40) 0%, transparent 60%),
+    radial-gradient(55% 45% at 85% 18%, rgba(110, 32, 226, 0.35) 0%, transparent 60%),
+    radial-gradient(70% 60% at 50% 100%, rgba(53, 174, 239, 0.22) 0%, transparent 55%),
+    linear-gradient(160deg, #12141f 0%, #0b0c14 55%, #14121f 100%);
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: var(--shadow-3);
+}
+
+.glass-strong {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.text-gradient-brand {
+  background: linear-gradient(100deg, #fff 0%, #cdf3d8 40%, #cdebff 75%, #e7d4fb 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Shimmer sweep usable on any element with overflow hidden */
+.shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: shimmer 2.5s linear infinite;
+  pointer-events: none;
+}
+
+/* ============================================
+   ADVENTURE WORLD (formerly "minecraft")
+   ============================================ */
+
+.theme-minecraft {
+  font-family: 'Fredoka', 'Inter', sans-serif;
+}
+
+/* LANTERN: the pixel drop-shadow is gone with the pixel font. `font-minecraft`
+   now just renders Fredoka (see tailwind config) with no harsh shadow. */
+.font-minecraft {
+  letter-spacing: 0.01em;
+}
+
+/* Realm's new identity: gold night-glow on display headers (replaces the pixel
+   face). Apply to Realm/Adventure headers. Collapses under reduced-motion-safe
+   because it's a static shadow, not animation. */
+.realm-glow {
+  text-shadow: 0 0 24px var(--color-accent-glow);
+}
+
+/* Wax-seal stamp-in (LANTERN §7/§8) — the seal slams down on completion. */
+.wax-stamp { animation: waxStamp 300ms var(--ease-pop) both; }
+@keyframes waxStamp {
+  0%   { transform: scale(1.5) rotate(-30deg); opacity: 0; }
+  100% { transform: scale(1) rotate(-12deg); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wax-stamp { animation: none; transform: rotate(-12deg); }
+}
+
+/* ============================================
+   PRIMARY BUTTON — exact shape from the Figma prototype's
+   "Button / primary" component: 14px radius, vertical purple gradient,
+   soft inset shadow (not a chunky offset bevel).
+   ============================================ */
+.btn-candy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 52px;
+  padding: 0 1.5rem;
+  border-radius: var(--btn-radius);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-base);
+  color: var(--btn-gradient-text);
+  background: var(--btn-gradient);
+  box-shadow: var(--btn-gradient-inset);
+  transition: filter var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-spring), box-shadow var(--duration-fast) var(--ease-out);
+}
+.btn-candy:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-2px) scale(1.02); box-shadow: var(--btn-gradient-inset), var(--shadow-glow); }
+.btn-candy:active:not(:disabled) { filter: brightness(0.92); transform: translateY(0) scale(0.95); box-shadow: var(--btn-gradient-inset); }
+.btn-candy:disabled { opacity: 0.6; }
+@media (prefers-reduced-motion: reduce) {
+  .btn-candy { transition: none; }
+}
+
+/* ============================================
+   KID BUTTON JUICE — a lift + glow on hover and a satisfying squish on
+   press, for any kid-view button (header/tab controls, sheet actions,
+   reward CTAs). Add alongside a component's own classes. The global
+   reduced-motion rule at the top of this file already collapses these
+   transitions to ~0, so no extra media query is needed here.
+   ============================================ */
+.btn-glow-tap {
+  transition: transform var(--duration-fast) var(--ease-spring), box-shadow var(--duration-fast) var(--ease-out), filter var(--duration-fast) var(--ease-out);
+}
+.btn-glow-tap:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.04);
+  filter: brightness(1.06);
+}
+/* ============================================
+   GLASS BUTTON — a glossy sheen + bright inner rim + dark outer bezel over
+   a button's own background/shape, echoing the reference card-game "PLAY"
+   button. Purely additive (pseudo-elements, not the button's own
+   background/box-shadow), so it layers safely on top of .btn-candy /
+   .doneBtn / .do without fighting their own shadows. Add alongside a
+   button's existing classes; the button needs its own border-radius.
+   ============================================ */
+.btn-glass {
+  position: relative;
+  overflow: hidden;
+}
+.btn-glass::before,
+.btn-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.btn-glass::before {
+  background: linear-gradient(180deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.16) 40%, rgba(255,255,255,0) 58%);
+}
+.btn-glass::after {
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.3), inset 0 -3px 4px rgba(0,0,0,0.25), 0 0 0 1px rgba(0,0,0,0.35);
+}
+
+.btn-glow-tap:active:not(:disabled) {
+  transform: translateY(0) scale(0.92);
+  filter: brightness(0.94);
+}
+
+/* Kid-world header exit button. Dark mode only (see [data-mode="dark"]
+   override below): a calm elevated surface with a coral icon at rest; the
+   stronger coral fill only shows on hover/press/confirmation, so the exit
+   action doesn't visually dominate the header (child identity / coins /
+   theme toggle should read first). Light mode keeps its original solid
+   coral treatment, unchanged. */
+.kid-exit-btn {
+  background: var(--color-danger);
+  color: #FFFFFF;
+}
+[data-mode="dark"] .kid-exit-btn {
+  background: var(--color-bg-card-elev);
+  color: var(--color-danger);
+}
+[data-mode="dark"] .kid-exit-btn:hover:not(:disabled),
+[data-mode="dark"] .kid-exit-btn:active:not(:disabled) {
+  background: var(--color-danger);
+  color: #FFFFFF;
+}
+
+/* KidQuest wordmark — Figma spec: Quest Blue -> Achievement Purple text. */
+.text-gradient-kidquest {
+  background: var(--kidquest-wordmark-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.pixel-border {
+  background-clip: padding-box;
+  border: 3px solid #0e1422;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+    0 6px 0 rgba(0, 0, 0, 0.30),
+    0 10px 20px rgba(0, 0, 0, 0.30);
+}
+
+.pixel-btn {
+  border: 3px solid #0e1422;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.30),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+    0 4px 0 rgba(0, 0, 0, 0.30);
+  transition: transform 0.08s var(--ease-out), box-shadow 0.08s var(--ease-out);
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+.pixel-btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.30),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+    0 6px 0 rgba(0, 0, 0, 0.30),
+    0 8px 16px rgba(0, 0, 0, 0.30);
+}
+.pixel-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.30),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+    0 0 0 rgba(0, 0, 0, 0.30);
+}
+
+/* Subtle voxel grid backdrop */
+.pixel-bg {
+  background-image:
+    linear-gradient(rgba(120, 167, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 167, 255, 0.05) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+
+/* ============================================
+   STAR PALACE WORLD
+   ============================================ */
+
+.theme-palace {
+  font-family: 'Fredoka', 'Inter', sans-serif;
+}
+
+.palace-card {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(244, 253, 246, 0.96));
+  border: 1.5px solid rgba(88, 201, 111, 0.45);
+  border-radius: 24px;
+  box-shadow:
+    0 10px 30px rgba(63, 175, 86, 0.18),
+    inset 0 0 22px rgba(221, 247, 227, 0.35);
+  backdrop-filter: blur(12px);
+  transition: transform var(--duration-slow) var(--ease-spring), box-shadow var(--duration-slow) var(--ease-out), border-color var(--duration-slow) var(--ease-out);
+}
+.palace-card:hover {
+  border-color: rgba(63, 175, 86, 0.75);
+  box-shadow:
+    0 18px 40px rgba(63, 175, 86, 0.28),
+    0 0 18px rgba(88, 201, 111, 0.35),
+    inset 0 0 26px rgba(221, 247, 227, 0.45);
+  transform: translateY(-4px);
+}
+
+.palace-btn {
+  background: linear-gradient(135deg, #58C96F, #35AEEF, #58C96F);
+  background-size: 200% auto;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  border-radius: 30px;
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-shadow: 0 1px 2px rgba(20, 92, 51, 0.35);
+  box-shadow: 0 6px 18px rgba(63, 175, 86, 0.40), inset 0 -2px 6px rgba(0, 0, 0, 0.10);
+  transition: transform var(--duration-slow) var(--ease-spring), box-shadow var(--duration-slow) var(--ease-out), background-position var(--duration-slow) var(--ease-out);
+}
+.palace-btn:hover {
+  transform: translateY(-3px) scale(1.03);
+  background-position: right center;
+  box-shadow: 0 12px 28px rgba(63, 175, 86, 0.55), 0 0 18px rgba(88, 201, 111, 0.50);
+}
+.palace-btn:active { transform: translateY(1px) scale(0.98); }
+
+/* ============================================
+   PARENT / ADMIN DASHBOARD
+   ============================================ */
+
+.theme-parent {
+  font-family: 'Inter', sans-serif;
+}
+
+.parent-card {
+  background: var(--color-bg-card);
+  border-radius: 18px;
+  box-shadow: var(--shadow-1);
+  border: 1px solid var(--color-accent-soft);
+  color: var(--color-text-body);
+  transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out);
+}
+.parent-card:hover {
+  box-shadow: var(--shadow-3);
+  transform: translateY(-2px);
+  border-color: var(--color-accent);
+}
+
+.parent-btn {
+  border-radius: 12px;
+  font-weight: 600;
+  transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+  box-shadow: var(--shadow-1);
+}
+.parent-btn:hover { transform: translateY(-1px) scale(1.02); box-shadow: var(--shadow-2); }
+.parent-btn:active { transform: translateY(0) scale(0.98); }
+
+/* ============================================
+   SHARED ANIMATIONS
+   ============================================ */
+
+@keyframes coinSpin {
+  0% { transform: rotateY(0deg); }
+  100% { transform: rotateY(360deg); }
+}
+.coin-spin { animation: coinSpin 1s ease-in-out; }
+
+@keyframes celebration {
+  0% { transform: scale(0) rotate(0deg); opacity: 0; }
+  50% { transform: scale(1.2) rotate(180deg); opacity: 1; }
+  100% { transform: scale(1) rotate(360deg); opacity: 1; }
+}
+.celebrate { animation: celebration 0.8s ease-out; }
+
+/* Reward-claim flash — a quick radial burst behind the CelebrationModal card,
+   echoing a card-game "Claim!" reveal. One-shot, so reduced-motion just needs
+   the global duration collapse above (it settles instantly to its end state). */
+@keyframes celebrationBurst {
+  0%   { transform: scale(0.3); opacity: 0; }
+  35%  { opacity: 1; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.celebration-burst {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 300px;
+  height: 300px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, var(--color-accent-glow) 0%, transparent 70%);
+  pointer-events: none;
+  animation: celebrationBurst 900ms var(--ease-out) both;
+}
+
+@keyframes pendingPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+}
+.pending-pulse { animation: pendingPulse 2s ease-in-out infinite; }
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.8); }
+  50%      { opacity: 0.9; transform: scale(1.2); }
+}
+.animate-twinkle { animation: twinkle 3s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-twinkle, .pending-pulse { animation: none; }
+}
+
+/* ============================================
+   HOME PAGE — warm hub backdrop + chrome
+   Single magical scene that contains both worlds. No split, no hard line.
+   ============================================ */
+
+/* Dark mode: deep navy stage with green + purple radial halos */
+.warm-hub {
+  background:
+    radial-gradient(ellipse 70% 50% at 25% 25%, rgba(88, 201, 111, 0.18) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 50% at 75% 70%, rgba(110, 32, 226, 0.20) 0%, transparent 65%),
+    radial-gradient(ellipse at center, #1B1E2C 0%, #14161F 55%, #0A0B12 100%);
+}
+/* Light mode: warm cream → soft green + purple glow */
+html[data-mode="light"] .warm-hub {
+  background:
+    radial-gradient(ellipse 70% 50% at 25% 25%, rgba(255, 210, 63, 0.35) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 50% at 75% 70%, rgba(88, 201, 111, 0.28) 0%, transparent 65%),
+    radial-gradient(ellipse at center, #FFFCF3 0%, #FDF6E3 50%, #EAF7EC 100%);
+}
+
+/* Frosted chrome surface that stays legible on the warm gradient in either mode.
+   color-mix with --color-bg-card means the pill picks up the active theme's
+   surface color (dark in dark-mode, light in light-mode) at ~65% opacity, so
+   text always contrasts whatever's behind. */
+.chrome-pill {
+  background: color-mix(in srgb, var(--color-bg-card) 65%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--color-text-body);
+  border: 1px solid color-mix(in srgb, var(--color-accent-soft) 60%, transparent);
+  box-shadow: var(--shadow-1);
+  transition: background 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+.chrome-pill:hover {
+  background: color-mix(in srgb, var(--color-bg-card) 88%, transparent);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-2);
+}
+.chrome-pill:active { transform: translateY(0); }
+
+/* Soft halo glow behind a character marker so the emblem reads as "lit". */
+.marker-halo {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 280px; height: 280px;
+  border-radius: 9999px;
+  filter: blur(28px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================
+   RESPONSIVE HELPERS
+   ============================================ */
+
+@media (max-width: 640px) {
+  .theme-minecraft { font-size: 15px; }
+}

@@ -1,0 +1,77 @@
+.filters {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.filter, .rule { --rule-color: var(--color-success); }
+.filter[data-kind='lose'], .rule[data-kind='lose'] { --rule-color: var(--color-danger); }
+.filter {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-3) var(--space-2);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-card);
+  color: var(--color-text-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.filter[aria-pressed='true'] {
+  border-color: var(--rule-color);
+  background: color-mix(in srgb, var(--rule-color) 12%, var(--color-bg-card));
+}
+.filter:focus-visible {
+  outline: 2px solid var(--rule-color);
+  outline-offset: 2px;
+}
+.rule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--rule-color);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-card);
+  color: var(--color-text-body);
+}
+.ruleBody { flex: 1; min-width: 0; }
+.ruleTitle { font-size: var(--text-sm); font-weight: 700; overflow-wrap: anywhere; }
+.amount {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.recovery {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.acknowledge {
+  background: linear-gradient(180deg, #5BD975 0%, #5CB96F 100%);
+  color: #FFFFFF;
+  border-radius: var(--btn-radius);
+  padding: var(--space-2) var(--space-4);
+  box-shadow: var(--btn-gradient-inset);
+  transition: filter var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-spring), box-shadow var(--duration-fast) var(--ease-out);
+}
+.acknowledge:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: var(--btn-gradient-inset), var(--shadow-glow);
+}
+.acknowledge:active:not(:disabled) {
+  filter: brightness(0.92);
+  transform: translateY(0) scale(0.94);
+  box-shadow: var(--btn-gradient-inset);
+}
+@media (prefers-reduced-motion: reduce) {
+  .acknowledge { transition: none; }
+}

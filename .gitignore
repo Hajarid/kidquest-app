@@ -1,0 +1,28 @@
+# Secrets — never commit environment files
+.env
+.env.*
+!.env.example
+server/.env
+server/.env.*
+!server/.env.example
+
+# Dependencies
+node_modules/
+
+# Build output
+build/
+dist/
+
+# Test artifacts
+test-results/
+playwright-report/
+
+# Dead pre-refactor copy (kept on disk, not in history)
+src_backup/
+
+# Editor/OS noise
+.DS_Store
+*.log
+*.bak
+*.bak.*
+

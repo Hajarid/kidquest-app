@@ -1,0 +1,331 @@
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2) var(--space-4);
+}
+
+/* Deck + prev/next chevrons — arrows OVERLAY the row (absolutely positioned)
+   rather than sitting in normal flex flow, so they never push the deck's own
+   width budget and can't cause overflow on narrow phones. They're a visible,
+   discoverable alternative to drag/keyboard, not a replacement for either. */
+.deckRow { position: relative; display: flex; justify-content: center; width: 100%; }
+
+.navArrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--color-bg-card);
+  color: var(--color-text-muted);
+  box-shadow: var(--shadow-2);
+  transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+}
+.navArrow:first-child { left: 0; }
+.navArrow:last-child { right: 0; }
+.navArrow:hover:not(:disabled) { color: var(--color-text-primary); transform: translateY(-50%) scale(1.06); }
+.navArrow:active:not(:disabled) { transform: translateY(-50%) scale(0.94); }
+.navArrow:disabled { opacity: 0.35; }
+@media (prefers-reduced-motion: reduce) {
+  .navArrow { transition: none; }
+}
+
+.deckBox {
+  position: relative;
+  /* calc(), not a vw percentage: the nav arrows are 44px circles that
+     OVERLAY this box (see .navArrow), floating at the deckRow's own edges,
+     not beside it — a pure vw width grows independently of that fixed
+     44px footprint and can, on real phone widths, swallow the arrows
+     completely (verified: at 390px they had zero visible/clickable
+     sliver). Subtracting a fixed 60px keeps the same clearance ratio the
+     original min(324px, 84vw) had, so arrows never get WORSE than before,
+     while the raised 384px cap still grows the card meaningfully once a
+     screen has the room. */
+  width: min(384px, calc(100vw - 60px));
+  height: 479px;
+  /* Back cards peek slightly upward (see .peek), never downward, so the
+     deck no longer needs extra height reserved below it — just a little
+     clearance above for that upward peek to have room to breathe. */
+  margin-top: 36px;
+}
+
+/* ---- Front card: pure drag surface — browsing only, no flip ---- */
+.card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 479px;
+  touch-action: pan-y;
+  border-radius: var(--radius-xl);
+}
+.card:not(.peek) { cursor: grab; }
+.card:not(.peek):active { cursor: grabbing; }
+/* No rectangular ring — a card in a physical deck doesn't get a "selected"
+   outline. Keyboard focus gets a soft glow that follows the card's own
+   rounded corners instead (see .shadow-glow token), layered on the same
+   depth shadow every card already carries. */
+.card:not(.peek):focus-visible { outline: none; box-shadow: var(--shadow-3), var(--shadow-glow); }
+.card.peek { pointer-events: none; }
+
+/* The card's own edge is neutral and un-bordered on purpose — the category
+   legend above the deck is what tells the child which of the three kinds
+   this card is, so the card face itself doesn't need a colored ring too.
+   Depth/boundary between stacked cards comes from shadow + the peek cards'
+   own offset, not a border. */
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-card);
+  box-shadow: var(--shadow-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-5) var(--space-4);
+}
+
+/* A quest with its own illustrated card (title/category/description already
+   baked into the art) doesn't need any frame of ours around it — no border,
+   no card-colored box. Just the art, floating on the deck's own background —
+   --shadow-hero adds a soft ambient glow in dark mode only (nighttime "lit
+   from within" feel), and is `none` in light mode, same as before. */
+.card.artCard .face { padding: 0; background: transparent; box-shadow: var(--shadow-hero); }
+
+/* ---- Back cards: deliberately blank — see the comment in QuestDeck.jsx.
+   No title, no art, no icon; just enough of a card-shaped edge (background
+   + shadow) to read as "more quests behind this one", scaled/positioned by
+   the drag-derived values in the component itself. The second card sits a
+   touch darker than the front (data-depth="2") so the two exposed edges
+   read as distinct layers, not one card with a fuzzy double-shadow. ---- */
+.peekFace {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-card);
+  box-shadow: var(--shadow-3);
+}
+.peekFace[data-depth="2"] { background: var(--color-bg-card-elev); }
+
+/* Already-played peek cards get a shade of their own instead of a flat dim:
+   gray while waiting on a parent (nothing to celebrate yet), a soft green
+   wash once approved (LANTERN §7 — green reads as "done, in a good way"
+   everywhere else in the app, so the deck should agree). */
+.peekDone { opacity: 0.8; }
+.peekFace[data-status="approved"].peekDone {
+  background: color-mix(in srgb, var(--color-success) 20%, var(--color-bg-card));
+}
+.peekFace[data-status="done"].peekDone {
+  background: var(--color-bg-card-elev);
+  filter: grayscale(0.6);
+}
+
+.catPill {
+  align-self: flex-start;
+  font-size: var(--text-xs);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-accent-text);
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-pill);
+  padding: var(--space-1) var(--space-3);
+}
+
+.art {
+  flex: 1;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  margin-block: var(--space-3);
+}
+
+/* The full illustrated card: fills the face edge to edge. `contain`, not
+   `cover` — the art's own title/description text must never get cropped. */
+.artFull {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: var(--radius-xl);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.title {
+  font-weight: 800;
+  font-size: var(--text-lg);
+  color: var(--color-text-primary);
+  text-align: center;
+  line-height: 1.2;
+}
+
+.reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: var(--space-2);
+  font-weight: 800;
+  font-size: var(--text-base);
+  color: var(--color-accent-text);
+}
+
+/* Played, in place (LANTERN §7 signature component, reused here): the card
+   stays in the stack instead of vanishing, so ".faceDone" dims everything
+   except the overlay itself — dimming the WaxSeal/waiting badge too would
+   defeat the point of stamping it. Waiting-on-a-parent stays neutral gray;
+   approved gets a soft green wash instead of grayscale — completion reads
+   as a positive thing, not just "inactive". */
+.faceDone > :not(.doneOverlay) { opacity: 0.85; }
+.faceWaiting { background: var(--color-bg-card-elev); }
+.faceWaiting > :not(.doneOverlay) { filter: grayscale(0.85) brightness(0.55); }
+.faceApproved { background: color-mix(in srgb, var(--color-success) 14%, var(--color-bg-card)); }
+.faceApproved > :not(.doneOverlay) { filter: grayscale(0.25) brightness(0.85) saturate(1.05); }
+.doneOverlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.waitingBadge {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-card);
+  border: 2px solid var(--color-warning);
+  color: var(--color-warning);
+  font-weight: 800;
+  font-size: var(--text-sm);
+  box-shadow: var(--shadow-2);
+}
+
+/* Category legend — sits ABOVE the deck (not a swipe-position indicator).
+   One labeled chip per Quest Card category (Quest Blue / Reward Yellow /
+   Achievement Purple, theme-independent like the category tokens
+   themselves): the current card's category reads clearly (color + name),
+   the other two stay visually quiet. Gives the child two facts at once —
+   "there are three kinds of adventures" and "this one is Freundlichkeit". */
+.categoryLegend { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; row-gap: 6px; }
+.categoryChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-2xs);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  opacity: 0.55;
+  white-space: nowrap;
+  transition: opacity var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+.categoryIcon { width: 13px; height: 13px; flex-shrink: 0; }
+.categoryChip[data-cat="essential"] .categoryIcon { color: var(--quest-essential); }
+.categoryChip[data-cat="powerup"]   .categoryIcon { color: var(--quest-powerup); }
+.categoryChip[data-cat="kindness"]  .categoryIcon { color: var(--quest-kindness); }
+
+.categoryChipActive { opacity: 1; }
+.categoryChipActive[data-cat="essential"] { color: var(--quest-essential); background: color-mix(in srgb, var(--quest-essential) 16%, transparent); }
+.categoryChipActive[data-cat="powerup"]   { color: var(--quest-powerup);   background: color-mix(in srgb, var(--quest-powerup) 16%, transparent); }
+.categoryChipActive[data-cat="kindness"]  { color: var(--quest-kindness);  background: color-mix(in srgb, var(--quest-kindness) 16%, transparent); }
+
+/* Dark mode only (spec §4): an inactive chip keeps its own category hue at
+   ~60% strength instead of collapsing to flat gray (light mode keeps the
+   original quieter treatment above, untouched). The icon switches to
+   currentColor here so text + icon always agree; the two .categoryChipActive
+   overrides at the end restore full opacity on an active chip that's also
+   matched by the inactive-hue rule (equal specificity, so source order
+   decides — these must stay last). */
+:global([data-mode="dark"]) .categoryChip[data-cat="essential"] { color: var(--quest-essential); opacity: 0.6; }
+:global([data-mode="dark"]) .categoryChip[data-cat="powerup"]   { color: var(--quest-powerup);   opacity: 0.6; }
+:global([data-mode="dark"]) .categoryChip[data-cat="kindness"]  { color: var(--quest-kindness);  opacity: 0.6; }
+:global([data-mode="dark"]) .categoryChip[data-cat] .categoryIcon { color: currentColor; }
+:global([data-mode="dark"]) .categoryChipActive[data-cat="essential"] { opacity: 1; }
+:global([data-mode="dark"]) .categoryChipActive[data-cat="powerup"]   { opacity: 1; }
+:global([data-mode="dark"]) .categoryChipActive[data-cat="kindness"]  { opacity: 1; }
+
+/* ---- "Geschafft!" button: the one, dedicated way to complete the front
+   card. Figma "Button / primary" shape: 14px radius, vertical purple
+   gradient, soft inset shadow (not a chunky offset bevel). Hover/press add
+   a lift + glow + squish so claiming a quest feels as satisfying as the
+   card-game "Claim!" moment it's modeled on. Light mode is unchanged from
+   before (still paired with the shared .btn-glass sheen in QuestDeck.jsx).
+   ---- */
+.doneBtn {
+  width: min(360px, calc(100vw - 84px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  background: var(--quest-done-gradient);
+  color: var(--btn-gradient-text);
+  font-weight: 800;
+  font-size: var(--text-base);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--btn-radius);
+  box-shadow: var(--btn-gradient-inset);
+  transition: filter var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-spring), box-shadow var(--duration-fast) var(--ease-out);
+}
+.doneBtn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: var(--btn-gradient-inset), var(--shadow-glow);
+}
+.doneBtn:active:not(:disabled) {
+  filter: brightness(0.92);
+  transform: translateY(0) scale(0.95);
+  box-shadow: var(--btn-gradient-inset);
+}
+.doneBtn:disabled { opacity: 0.6; }
+
+/* ---- Dark mode only: a calmer look than the shared .btn-glass sheen+bezel
+   (§6 — "reduce the overly neon/glossy appearance"). QuestDeck.jsx swaps in
+   this class instead of "btn-glass" when mode === 'dark'; everything else
+   about the button (label, disabled logic, layout) is unchanged. A single
+   soft top highlight replaces the glossy double-layer treatment, and the
+   ambient shadow is a controlled purple instead of the app's green
+   --shadow-glow (which reads oddly on a purple button). ---- */
+.doneBtnDark {
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--btn-gradient-inset), 0 6px 18px rgba(124, 58, 237, 0.35);
+}
+.doneBtnDark::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 48%);
+  pointer-events: none;
+}
+.doneBtnDark:hover:not(:disabled) {
+  box-shadow: var(--btn-gradient-inset), 0 6px 18px rgba(124, 58, 237, 0.35), 0 0 20px rgba(147, 51, 234, 0.4);
+}
+.doneBtnDark:active:not(:disabled) {
+  box-shadow: var(--btn-gradient-inset), 0 4px 10px rgba(124, 58, 237, 0.3);
+}
+
+/* Brief "quest turned in" feedback (✨ Geschafft!), both modes — a temporary
+   class (QuestDeck.jsx toggles it for ~500ms around the completion beat),
+   not a permanently-active glow. */
+.doneBtnCelebrate {
+  animation: doneCelebrate 550ms var(--ease-pop) both;
+}
+@keyframes doneCelebrate {
+  0%   { box-shadow: var(--btn-gradient-inset), 0 0 0 rgba(196, 163, 255, 0); transform: scale(1); }
+  40%  { box-shadow: var(--btn-gradient-inset), 0 0 30px rgba(196, 163, 255, 0.9), 0 0 54px rgba(147, 51, 234, 0.55); transform: scale(1.045); }
+  100% { box-shadow: var(--btn-gradient-inset), 0 6px 18px rgba(124, 58, 237, 0.35); transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doneBtn { transition: none; }
+  .doneBtnCelebrate { animation: none; }
+}

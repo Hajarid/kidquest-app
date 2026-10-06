@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#7C3AED" />
+    <meta name="description" content="KidQuest — verwandelt den Alltag in ein Abenteuer mit Belohnungen. Kinder erledigen echte Aufgaben, verdienen Münzen und schalten ihre Welt frei." />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- Resolve light/dark mode synchronously BEFORE React mounts, to avoid a
+         flash of the wrong palette. Mirrors ThemeModeContext logic. -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('kq-mode');
+          var mode = stored
+            || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+          document.documentElement.setAttribute('data-mode', mode);
+        } catch (e) {
+          document.documentElement.setAttribute('data-mode', 'dark');
+        }
+      })();
+    </script>
+    <title>KidQuest — Familien-Abenteuer mit Belohnungen</title>
+    <!-- Fonts are self-hosted (see src/styles/fonts.css + /public/fonts). No runtime third-party font calls. -->
+    <link rel="preload" href="/fonts/inter-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/inter-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
