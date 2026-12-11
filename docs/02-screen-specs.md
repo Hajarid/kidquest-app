@@ -1,4 +1,4 @@
-# 02 — Screen Specs
+# 02 - Screen Specs
 
 Audit and redesign direction for every surface in the app. Each section follows the same shape: **Current state → Issues → Target state → Acceptance criteria**.
 
