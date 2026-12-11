@@ -4,9 +4,8 @@
 
 KidQuest turns daily chores into an adventure. Instead of nagging kids to brush their teeth or tidy their room, parents assign duties that earn coins. Kids complete them, parents approve, and coins unlock real-world rewards. The whole thing is wrapped in a game world the kids actually want to open.
 
-There are two themed experiences — one styled like Minecraft, one like a fairy-tale palace — so each child gets a world that speaks to them.
+There are two themed experiences - one styled like Minecraft, one like a fairy-tale palace — so each child gets a world that speaks to them.
 
----
 
 ## Who Uses It
 
@@ -118,15 +117,15 @@ The centerpiece is a **biome map** — a winding trail through six environments:
 A pixel Steve character stands at the child's current position on the trail. As they earn more total coins, they advance through the biomes — unlocking new territory and making visible progress on the map.
 
 The three tabs are:
-- **Quests** — today's task list
-- **Map** — the adventure trail showing progression
-- **Shop** — rewards to buy with coins
+- **Quests** - today's task list
+- **Map** - the adventure trail showing progression
+- **Shop** - rewards to buy with coins
 
 ### Sky Kingdom: Star Palace (Palace Theme)
 
 The girl's world is a dreamy cloud castle with soft pinks, purples, glowing borders, and glass-blur effects.
 
-The centerpiece is a **palace tower** — six rooms stacked vertically:
+The centerpiece is a **palace tower** - six rooms stacked vertically:
 1. Crystal Tower (ground floor)
 2. Royal Garden
 3. Enchanted Library
@@ -137,9 +136,9 @@ The centerpiece is a **palace tower** — six rooms stacked vertically:
 A princess character appears at the current floor. As total coins grow, she climbs higher through the palace — unlocking new rooms above.
 
 The three tabs are:
-- **Duties** — today's task list
-- **Palace** — the tower showing progression
-- **Rewards** — rewards to buy with coins
+- **Duties** - today's task list
+- **Palace** - the tower showing progression
+- **Rewards** - rewards to buy with coins
 
 ### How Progression Works
 
@@ -184,7 +183,7 @@ Quick adjustments per child. Three modes:
 A chronological log of everything that happened — tasks submitted, approved, rejected, coins added/deducted, rewards redeemed, duties created. Useful for resolving "but I DID do it!" disputes.
 
 ### Kids
-Manage child accounts — add new children, update names/themes/avatars, and set up individual login credentials (username + password) so kids can log in independently.
+Manage child accounts - add new children, update names/themes/avatars, and set up individual login credentials (username + password) so kids can log in independently.
 
 ---
 
@@ -198,10 +197,10 @@ The app supports English and Arabic. A toggle on the home screen switches betwee
 
 The psychology behind KidQuest is simple:
 
-1. **Visibility** — Kids see exactly what's expected and what they'll earn. No ambiguity.
-2. **Ownership** — They choose when to spend coins and what to save for. It teaches budgeting.
+1. **Visibility** - Kids see exactly what's expected and what they'll earn. No ambiguity.
+2. **Ownership** - They choose when to spend coins and what to save for. It teaches budgeting.
 3. **Consistency** — The daily cycle creates routine. The app doesn't forget or get tired.
-4. **Fairness** — Everything is logged. Approvals require parent verification. Coins can be corrected.
-5. **Fun** — It's not a chore chart on the fridge. It's a game world they want to check.
+4. **Fairness** - Everything is logged. Approvals require parent verification. Coins can be corrected.
+5. **Fun** - It's not a chore chart on the fridge. It's a game world they want to check.
 
-The goal isn't to bribe kids into compliance — it's to make the invisible work of growing up visible, trackable, and rewarding.
+The goal isn't to bribe kids into compliance it's to make the invisible work of growing up visible, trackable, and rewarding.
