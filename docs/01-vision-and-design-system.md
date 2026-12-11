@@ -1,4 +1,4 @@
-# 01 — Vision and Design System
+# 01 - Vision and Design System
 
 ## 1.1 Product principles
 
