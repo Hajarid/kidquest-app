@@ -1,16 +1,9 @@
 # Questlings — UX/UI Improvement Plan
 
-A `/docs` specification tree for the next iteration of Questlings (`kids-quests.hatton-ai.de`), produced after a full browser walkthrough of the live app on 26 May 2026.
+A `/docs` specification tree for the next iteration of Questlings that was first designed in 26 May 2026.
 
 The current build is functional and charming, but suffers from one big structural problem (four disconnected visual systems across the app) and a handful of focused issues (security theater on the parent gate, low-contrast lock states, broken progress bar, incomplete RTL, no celebration moments). This spec is the plan to fix all of that.
 
-## How this spec is organised
-
-| File | What's in it |
-|---|---|
-| `01-vision-and-design-system.md` | Product principles, design tokens, the two-theme system, icon and typography strategy, component inventory. |
-| `02-screen-specs.md` | Screen-by-screen audit of every surface I saw: current state, issues, target state, acceptance criteria. |
-| `03-implementation-plan.md` | Phased rollout with priorities, RTL pass, accessibility, motion, parent-side features. |
 
 ## Scope at a glance
 
