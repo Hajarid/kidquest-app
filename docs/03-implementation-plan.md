@@ -1,10 +1,10 @@
-# 03 — Implementation Plan
+# 03 - Implementation Plan
 
 ## 3.1 Phasing
 
 Five phases. Each one ships independently — no big-bang redesign. Each phase has a "done when" line that's the only thing required to call it shipped.
 
-### Phase 1 — Foundation (1 week)
+### Phase 1 - Foundation (1 week)
 The boring work that unblocks everything else.
 
 - Extract `tokens.css` with all base + theme tokens from §1.3.
@@ -16,7 +16,7 @@ The boring work that unblocks everything else.
 
 **Done when:** All four current themes render via tokens, no hardcoded hex values remain in component files.
 
-### Phase 2 — Trust + safety (2–3 days)
+### Phase 2 - Trust + safety (2–3 days)
 The smallest, highest-impact phase. Ship before anything else user-facing.
 
 - Remove the literal `Default PIN: 1234` string from the parent gate.
@@ -28,7 +28,7 @@ The smallest, highest-impact phase. Ship before anything else user-facing.
 
 **Done when:** No PIN string is visible anywhere in production. First-run flow is mandatory.
 
-### Phase 3 — Kid surfaces (1–2 weeks)
+### Phase 3 - Kid surfaces (1–2 weeks)
 The visible redesign. This is where the app starts to feel like one app.
 
 - Quest card states: pending / submitted / approved / locked.
@@ -47,7 +47,7 @@ The visible redesign. This is where the app starts to feel like one app.
 
 **Done when:** Both kid surfaces use the same component set, themed differently.
 
-### Phase 4 — Localization + accessibility (1 week)
+### Phase 4 - Localization + accessibility (1 week)
 Quality pass. Done in parallel with Phase 3 once components exist.
 
 - Full RTL pass: every screen mirrored when `dir="rtl"`.
@@ -62,7 +62,7 @@ Quality pass. Done in parallel with Phase 3 once components exist.
 
 **Done when:** Lighthouse Accessibility ≥ 95 on every screen, and a manual screen-reader pass works.
 
-### Phase 5 — Parent power tools (1 week)
+### Phase 5 - Parent power tools (1 week)
 The features that turn this from a chore tracker into a family OS.
 
 - Re-skin parent dashboard in Command theme.
