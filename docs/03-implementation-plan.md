@@ -2,7 +2,7 @@
 
 ## 3.1 Phasing
 
-Five phases. Each one ships independently — no big-bang redesign. Each phase has a "done when" line that's the only thing required to call it shipped.
+Five phases. Each one ships independently - no big-bang redesign. Each phase has a "done when" line that's the only thing required to call it shipped.
 
 ### Phase 1 - Foundation (1 week)
 The boring work that unblocks everything else.
