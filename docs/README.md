@@ -1,4 +1,4 @@
-# Questlings — UX/UI Improvement Plan
+# Questlings - UX/UI Improvement Plan
 
 A `/docs` specification tree for the next iteration of Questlings that was first designed in 26 May 2026.
 
