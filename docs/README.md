@@ -19,7 +19,7 @@ The current build is functional and charming, but suffers from one big structura
 
 - Native mobile apps.
 - Multi-family / SaaS multi-tenant. This stays a single-family self-hosted tool.
-- Backend rewrites. The current data model (one underlying "coins" currency, labelled coins or stars per profile) is fine — fix the inconsistency at the presentation layer.
+- Backend rewrites. The current data model (one underlying "coins" currency, labelled coins or stars per profile) is fine - fix the inconsistency at the presentation layer.
 
 ## Source of truth
 
